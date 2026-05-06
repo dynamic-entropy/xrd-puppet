@@ -5,4 +5,6 @@ class profile::xrootd::server {
     ensure  => installed,
     require => Class['profile::xrootd::repo'],
   }
+
+  include profile::xrootd::cluster
 }

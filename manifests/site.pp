@@ -1,4 +1,5 @@
 node 'xrdmetaman.cern.ch' {
+  include role::xrootd_metaman
 }
 
 node /^xrdman-[12]\.cern\.ch$/ {
