@@ -1,5 +1,4 @@
 node 'xrdmetaman.cern.ch' {
-  include role::puppet_server
 }
 
 node /^xrdman-[12]\.cern\.ch$/ {

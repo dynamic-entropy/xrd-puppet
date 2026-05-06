@@ -1,0 +1,8 @@
+class profile::xrootd::server {
+  include profile::xrootd::common
+
+  package { 'xrootd-server':
+    ensure  => installed,
+    require => Class['profile::xrootd::repo'],
+  }
+}
