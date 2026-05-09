@@ -39,6 +39,63 @@ class profile::xrootd::cluster (
     require => [Class['profile::xrootd::repo'], Package['xrootd-server']],
   }
 
+  # Manage the files explicitly with puppet 
+  file { '/etc/xrootd/config.d':
+    ensure  => directory,
+    owner   => 'root',
+    group   => 'xrootd',
+    mode    => '0750',
+    require => Package['xrootd-server'],
+  }
+
+  # Load the openverify plugin on every node in the cluster.
+  file { '/etc/xrootd/config.d/openverify.cfg':
+    ensure  => file,
+    owner   => 'root',
+    group   => 'xrootd',
+    mode    => '0640',
+    content => "xrootd.fslib ++ libXrdOfsOpenVerify.so\n",
+    require => [Package['xrdofs-openverify'], File['/etc/xrootd/config.d']],
+    notify  => [Service["cmsd@${instance_name}"], Service["xrootd@${instance_name}"]],
+  }
+
+  # Directory for Prometheus textfile metrics
+  file { '/var/spool/xrootd/openverify':
+    ensure => directory,
+    owner  => 'xrootd',
+    group  => 'xrootd',
+    mode   => '0755',
+  }
+
+  # systemd drop-in
+  file { "/etc/systemd/system/xrootd@${instance_name}.service.d":
+    ensure => directory,
+    owner  => 'root',
+    group  => 'root',
+    mode   => '0755',
+  }
+
+  file { "/etc/systemd/system/xrootd@${instance_name}.service.d/openverify-env.conf":
+    ensure  => file,
+    owner   => 'root',
+    group   => 'root',
+    mode    => '0644',
+    content => @("CONF"),
+      [Service]
+      Environment="XRD_OPENVERIFY_OBSERVE=1"
+      Environment="XRD_OPENVERIFY_METRICS_PATH=/var/spool/xrootd/openverify/${cert}.prom"
+      Environment="XRD_OPENVERIFY_METRICS_INSTANCE=${cert}"
+      | CONF
+    require => File["/etc/systemd/system/xrootd@${instance_name}.service.d"],
+    notify  => Exec['openverify-daemon-reload'],
+  }
+
+  exec { 'openverify-daemon-reload':
+    command     => '/bin/systemctl daemon-reload',
+    refreshonly => true,
+    notify      => Service["xrootd@${instance_name}"],
+  }
+
   service { "cmsd@${instance_name}":
     ensure  => running,
     enable  => true,
@@ -48,6 +105,11 @@ class profile::xrootd::cluster (
   service { "xrootd@${instance_name}":
     ensure  => running,
     enable  => true,
-    require => [Service["cmsd@${instance_name}"], File["/etc/xrootd/xrootd-${instance_name}.cfg"]],
+    require => [
+      Service["cmsd@${instance_name}"],
+      File["/etc/xrootd/xrootd-${instance_name}.cfg"],
+      File['/etc/xrootd/config.d/openverify.cfg'],
+      Exec['openverify-daemon-reload'],
+    ],
   }
 }
