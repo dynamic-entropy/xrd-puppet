@@ -34,6 +34,11 @@ class profile::xrootd::cluster (
     notify  => [Service["cmsd@${instance_name}"], Service["xrootd@${instance_name}"]],
   }
 
+  package { 'xrdofs-openverify':
+    ensure  => installed,
+    require => [Class['profile::xrootd::repo'], Package['xrootd-server']],
+  }
+
   service { "cmsd@${instance_name}":
     ensure  => running,
     enable  => true,
