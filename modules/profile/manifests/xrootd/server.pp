@@ -6,5 +6,10 @@ class profile::xrootd::server {
     require => Class['profile::xrootd::repo'],
   }
 
+  package { 'xrdofs-openverify':
+    ensure  => installed,
+    require => [Class['profile::xrootd::repo'], Package['xrootd-server']],
+  }
+
   include profile::xrootd::cluster
 }

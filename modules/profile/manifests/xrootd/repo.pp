@@ -13,4 +13,15 @@ class profile::xrootd::repo {
     priority        => 10,
     metadata_expire => '7d',
   }
+
+  yumrepo { 'xrdofs-openverify':
+    ensure          => present,
+    descr           => "XrdOfs OpenVerify plugin (EL ${maj})",
+    baseurl         => "https://dynamic-entropy.github.io/yum/el${maj}/${arch}",
+    gpgcheck        => false,
+    enabled         => true,
+    priority        => 10,
+    metadata_expire => '1d',
+    require         => Yumrepo['xrootd-stable'],
+  }
 }
