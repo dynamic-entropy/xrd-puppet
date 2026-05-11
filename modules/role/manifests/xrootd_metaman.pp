@@ -7,4 +7,5 @@ class role::xrootd_metaman {
   }
 
   include profile::xrootd::cluster
+  include profile::monitoring::node_exporter
 }
