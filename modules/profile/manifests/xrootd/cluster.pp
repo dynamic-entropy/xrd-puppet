@@ -39,13 +39,24 @@ class profile::xrootd::cluster (
     require => [Class['profile::xrootd::repo'], Package['xrootd-server']],
   }
 
-  # Manage the files explicitly with puppet 
+  # Manage the files explicitly with puppet
   file { '/etc/xrootd/config.d':
     ensure  => directory,
     owner   => 'root',
     group   => 'xrootd',
     mode    => '0750',
     require => Package['xrootd-server'],
+  }
+
+  # CMS tuning: reduce default 10 s lookup stall to 1 s and set space params.
+  file { '/etc/xrootd/config.d/cms.cfg':
+    ensure  => file,
+    owner   => 'root',
+    group   => 'xrootd',
+    mode    => '0640',
+    source  => 'puppet:///modules/profile/xrootd/cluster/cms.cfg',
+    require => File['/etc/xrootd/config.d'],
+    notify  => [Service["cmsd@${instance_name}"], Service["xrootd@${instance_name}"]],
   }
 
   # Load the openverify plugin on every node in the cluster.
