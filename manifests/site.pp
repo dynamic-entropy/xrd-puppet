@@ -1,3 +1,5 @@
+node default {}
+
 node 'xrdmetaman.cern.ch' {
   include role::xrootd_metaman
 }

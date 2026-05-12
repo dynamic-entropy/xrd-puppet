@@ -1,6 +1,4 @@
-class profile::monitoring::node_exporter (
-  String $textfile_dir = '/var/spool/xrootd/openverify',
-) {
+class profile::monitoring::node_exporter {
   package { 'node-exporter':
     ensure  => installed,
     require => Package['epel-release'],
@@ -18,10 +16,10 @@ class profile::monitoring::node_exporter (
     owner   => 'root',
     group   => 'root',
     mode    => '0644',
-    content => @("CONF"),
+    content => @(CONF),
       [Service]
       ExecStart=
-      ExecStart=/usr/bin/node_exporter --collector.textfile.directory=${textfile_dir}
+      ExecStart=/usr/bin/node_exporter --collector.textfile.directory=/var/spool/xrootd/openverify
       | CONF
     require => [
       Package['node-exporter'],

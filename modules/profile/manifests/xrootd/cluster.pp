@@ -1,6 +1,5 @@
 class profile::xrootd::cluster (
   String $instance_name = 'cluster',
-  String $data_root       = '/var/spool/xrootd/data',
 ) {
   $cert = $trusted['certname']
 
@@ -14,14 +13,6 @@ class profile::xrootd::cluster (
       'xrdsrv-4.cern.ch',
   ]) {
     fail("profile::xrootd::cluster: no static config for certname ${cert}")
-  }
-
-  file { ['/var/spool/xrootd', $data_root]:
-    ensure => directory,
-    owner  => 'xrootd',
-    group  => 'xrootd',
-    mode   => '0755',
-    before => Service["cmsd@${instance_name}"],
   }
 
   file { "/etc/xrootd/xrootd-${instance_name}.cfg":
@@ -93,7 +84,6 @@ class profile::xrootd::cluster (
     mode    => '0644',
     content => @("CONF"),
       [Service]
-      Environment="XRD_OPENVERIFY_OBSERVE=1"
       Environment="XRD_OPENVERIFY_METRICS_PATH=/var/spool/xrootd/openverify/${cert}.prom"
       Environment="XRD_OPENVERIFY_METRICS_INSTANCE=${cert}"
       | CONF
