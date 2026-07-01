@@ -50,6 +50,17 @@ class profile::xrootd::cluster (
     notify  => [Service["cmsd@${instance_name}"], Service["xrootd@${instance_name}"]],
   }
 
+  # HTTP on the xrootd port for every node in the cluster.
+  file { '/etc/xrootd/config.d/http.cfg':
+    ensure  => file,
+    owner   => 'root',
+    group   => 'xrootd',
+    mode    => '0640',
+    source  => 'puppet:///modules/profile/xrootd/cluster/http.cfg',
+    require => File['/etc/xrootd/config.d'],
+    notify  => [Service["cmsd@${instance_name}"], Service["xrootd@${instance_name}"]],
+  }
+
   # Load the openverify plugin on every node in the cluster.
   file { '/etc/xrootd/config.d/openverify.cfg':
     ensure  => file,
