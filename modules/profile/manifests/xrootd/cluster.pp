@@ -50,7 +50,7 @@ class profile::xrootd::cluster (
     notify  => [Service["cmsd@${instance_name}"], Service["xrootd@${instance_name}"]],
   }
 
-  # HTTP on the xrootd port for every node in the cluster.
+  # HTTP/HTTPS on the xrootd port for every node in the cluster.
   file { '/etc/xrootd/config.d/http.cfg':
     ensure  => file,
     owner   => 'root',
