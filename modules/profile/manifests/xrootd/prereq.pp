@@ -3,6 +3,10 @@ class profile::xrootd::prereq {
     ensure => installed,
   }
 
+  package { ['CERN-CA-certs', 'cern-get-certificate']:
+    ensure => installed,
+  }
+
   exec { 'profile_xrootd_enable_crb':
     command => '/usr/bin/dnf config-manager --set-enabled crb',
     path    => ['/usr/bin', '/bin'],
