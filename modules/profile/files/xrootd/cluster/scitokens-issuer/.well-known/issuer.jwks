@@ -1,0 +1,14 @@
+
+{
+  "keys": [
+    {
+      "alg": "ES256",
+      "crv": "P-256",
+      "kid": "xrd-cluster",
+      "kty": "EC",
+      "use": "sig",
+      "x": "C_djDuHgk1-PEfdhUcvfpSbnMjQYQbmwneSvf26yyw0",
+      "y": "3IDXS5K3jsnKYof3zVxP6oHQ2stZ3B8iu5NSCd3vWJw"
+    }
+  ]
+}
