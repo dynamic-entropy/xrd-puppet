@@ -92,6 +92,17 @@ class profile::xrootd::cluster (
     notify  => [Service["cmsd@${instance_name}"], Service["xrootd@${instance_name}"]],
   }
 
+  # Debug tracing (http, scitokens, cms, ofs) on all cluster nodes.
+  file { '/etc/xrootd/config.d/trace.cfg':
+    ensure  => file,
+    owner   => 'root',
+    group   => 'xrootd',
+    mode    => '0640',
+    source  => 'puppet:///modules/profile/xrootd/cluster/trace.cfg',
+    require => File['/etc/xrootd/config.d'],
+    notify  => [Service["cmsd@${instance_name}"], Service["xrootd@${instance_name}"]],
+  }
+
   # Load the openverify plugin on every node in the cluster.
   file { '/etc/xrootd/config.d/openverify.cfg':
     ensure  => file,
